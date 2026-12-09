@@ -2,7 +2,7 @@
 
 A set of Claude skills for running a product launch on X and LinkedIn in-house: the hook and script, the launch video, a set of use-case videos, carousels and covers, the launch copy and thread, an AEO blog, and the copy creators post to amplify it. Everything comes out on your brand from one brand kit.
 
-I built these skills to run launches in-house with a small team: each one started as work I did by hand on a real launch, then became a skill once it worked, so the next launch runs on the same system in a fraction of the time.
+I built these skills to run launches in-house with a small team. Each one started as work I did by hand on a real launch and became a skill once it worked, and together they are one shared resource the whole team runs launches from, so the next launch takes a fraction of the time.
 
 ## The playbook
 
@@ -24,6 +24,15 @@ Rendered from the example brand kit, with no manual design work:
 
 ![Motion cover: the camera zooms into each card with a caption, then the end card](docs/example-motion-cover.jpg)
 
+## Getting the best results
+
+The pictures above come from a made-up brand with a placeholder logo and open fonts, so they show the system on a blank brand. The output lands closest to final when a brand brings two things:
+
+- **Its own design system** - every brand element it already uses: colours and what each one is for, fonts, logo and icon mark, and the way its cards, pills, labels and end cards look. `brand-kit-setup` turns this into the brand kit every skill reads, so each render looks like the brand from the first pass
+- **Reference videos** - 2 to 4 videos of the kind of motion it wants to make, listed in `brand-kit/references.md`. The video skills study their pacing, transitions and type motion and match the feel, while taking none of their content
+
+The writing skills work the same way: 10 to 20 of the brand's best posts per channel give `voice-match-writer` a voice to match.
+
 ## The skills
 
 | Skill | What it does |
@@ -43,15 +52,15 @@ Rendered from the example brand kit, with no manual design work:
 ## Quick start
 
 1. **Install** - copy the folders in `skills/` into `~/.claude/skills/` for Claude Code, or zip a skill folder and upload it as a skill in Claude. The repo also carries a `.claude-plugin/plugin.json`, so it can be installed as a plugin
-2. **Brand kit** - replace the example in `brand-kit/` with your own, or ask Claude to run `brand-kit-setup` with your design system, logo and best posts
+2. **Brand kit** - ask Claude to run `brand-kit-setup` with your full design system, logo, fonts, best posts and 2 to 4 reference videos (see [Getting the best results](#getting-the-best-results)), or replace the example in `brand-kit/` by hand
 3. **Ask for the launch** - "Write the hook and script for our launch video", "Turn these screen recordings into use-case videos", "Draft the launch post, thread and LinkedIn version"
 
 The video and visual skills need Python 3 (numpy, soundfile, pyloudnorm, Pillow, Playwright with Chromium), Node with Playwright, and ffmpeg. The talking-head edit also uses faster-whisper and OpenCV. Each kit ships an example that renders on the example brand kit, so you can check your setup before touching real footage.
 
 ## Credits
 
-- **Author** - Lin ([@lochentos](https://github.com/lochentos)): the playbook, the creative strategy, the writing skills, the talking-head edit, the carousels and covers, and the editorial edit. The use-case video kit started as videos I edited by hand and then systematised
-- **Shared** - the motion graphics kit builds on a design-system skill a teammate developed
+- **Author** - Lin ([@lochentos](https://github.com/lochentos)). I developed most of this and collected it into one shared resource for the team: the playbook and creative strategy, every writing skill, and the video and visual skills
+- **Shared** - a teammate set up the design system and the first build of the motion graphics skill. I refined it into the use-case video kit, using the videos I had edited by hand, then extended it into the talking-head edit, the carousels and covers, and the editorial edit
 - **Third party** - the humanizer passes are distilled from [humanizer-stack](https://github.com/NulightJens/humanizer-stack) by NulightJens (MIT), building on [@blader/humanizer](https://github.com/blader/humanizer) (MIT) and Wikipedia's "Signs of AI writing" (CC BY-SA 4.0), with findings from Russell et al. 2026 (StoryScope). The viewer-psychology priors in `launch-hooks-and-scripts` build on Remy Gaskell's [content-principles](https://github.com/aiwithremy/content-principles). The bundled fonts are Inter Display and IBM Plex Mono under the SIL Open Font License (`brand-kit/fonts/LICENSE-OFL.txt`)
 
 The skills carry no company data: they ask for your brand kit instead, and the example brand ("Acme") and its pictures are made up.
