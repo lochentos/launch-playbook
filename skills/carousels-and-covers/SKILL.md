@@ -14,6 +14,8 @@ Two formats built from the same visual language: abstract UI elements (white car
 
 Copy `kit/` into a work folder, then `python3 <repo>/tools/brand_build.py <brand-kit> <work folder>` to add `brand.css`, `brand.js` and the fonts.
 
+For the 9:16 motion cards and the motion cover, read `brand-kit/references.md` first and match the build-ins, camera moves and pace of the reference videos, never their content.
+
 - `scene-kit.js` - shared helpers: ground with grain and one accent cone, UI cards, lanes with live bars (`problem`, `fix`, `field`, `soft`), callouts on a picture (dot, leader, pill), icons, build-ins (pop, blur-in, rise-in, reveal)
 - `carousel.html` + `carousel.data.js` - one card per page load (`?card=N&fmt=916|11[&motion=1]`); the data file holds the series name, the CTA and every card
 - `render_cards.py` - `storyboard`, `stills`, `motion`, `linkedin` (1:1 PNGs at 2x plus the PDF)
