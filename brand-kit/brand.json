@@ -1,0 +1,65 @@
+{
+  "_readme": "Example brand kit. Replace every value with your company's design system, or run the brand-kit-setup skill to build it for you. Every skill in this repo reads this file.",
+  "name": "Acme",
+  "url": "acme.example",
+  "handles": {
+    "x": "@acme",
+    "linkedin": "acme"
+  },
+  "product": {
+    "name": "Acme Studio",
+    "one_liner": "Acme Studio turns a rough recording into a finished clip.",
+    "spelling_notes": "Always 'Acme Studio', never 'Acme studio' or 'AcmeStudio'"
+  },
+  "colors": {
+    "ink": "#121212",
+    "paper": "#F6F4EF",
+    "white": "#FFFFFF",
+    "dark": "#0E0E0C",
+    "accent": "#FFC94D",
+    "accent_2": "#BFE3FF",
+    "accent_3": "#E6DCF7",
+    "accent_3_strong": "#6C58A8",
+    "muted": "#5E5E5A",
+    "line": "#DCDCD8",
+    "ring": "#3C48F0"
+  },
+  "roles": {
+    "fix": "accent",
+    "problem": "ink",
+    "field": "accent_2",
+    "note": "Accents are fields and pills, never body text. One soft accent cone or glow per composition."
+  },
+  "fonts": {
+    "sans": {
+      "family": "Inter Display",
+      "files": {
+        "500": "fonts/InterDisplay-Medium.woff2",
+        "700": "fonts/InterDisplay-Bold.woff2",
+        "500 italic": "fonts/InterDisplay-MediumItalic.woff2",
+        "700 italic": "fonts/InterDisplay-BoldItalic.woff2"
+      },
+      "fallback": "Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+    },
+    "serif": {
+      "family": "Didot",
+      "files": {},
+      "fallback": "'Bodoni 72', 'Bodoni Moda', Georgia, serif"
+    },
+    "mono": {
+      "family": "IBM Plex Mono",
+      "files": {
+        "500": "fonts/IBMPlexMono-Medium.woff2",
+        "600": "fonts/IBMPlexMono-SemiBold.woff2"
+      },
+      "fallback": "Menlo, 'SF Mono', 'DejaVu Sans Mono', monospace"
+    }
+  },
+  "logo": {
+    "file": "logo.svg",
+    "mark": "mark.svg",
+    "monochrome": true
+  },
+  "voice": "voice.md",
+  "claims": "claims.md"
+}

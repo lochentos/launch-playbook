@@ -1,0 +1,217 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="brand.css">
+<style>
+html,body{margin:0;padding:0;background:var(--dark)}
+*{box-sizing:border-box}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--dark);font-family:var(--f-sans);font-weight:500;color:var(--paper);-webkit-font-smoothing:antialiased}
+.abs{position:absolute}
+.mono{font-family:var(--f-mono);font-weight:500;letter-spacing:.02em}
+#glow{position:absolute;inset:-200px;pointer-events:none}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 48%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%);z-index:30}
+#grainBG{position:absolute;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:screen;z-index:1}
+#grainTop{position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;z-index:31}
+#win{position:absolute;left:260px;top:150px;width:1400px;height:842px;border-radius:22px;overflow:hidden;background:#1a1a18;
+  box-shadow:0 2px 6px rgba(0,0,0,.5),0 40px 90px rgba(0,0,0,.55);transform-origin:50% 50%;z-index:5}
+#win img{position:absolute;left:0;top:0;transform-origin:0 0}
+#face{position:absolute;border-radius:28px;overflow:hidden;background:#222;z-index:8;
+  box-shadow:0 2px 6px rgba(0,0,0,.45),0 24px 60px rgba(0,0,0,.55)}
+#face img{position:absolute;left:0;top:0;transform-origin:0 0}
+#pip{position:absolute;left:300px;top:556px;width:780px;height:383px;border-radius:18px;overflow:hidden;z-index:6;transform-origin:20% 30%;
+  box-shadow:0 2px 8px rgba(0,0,0,.5),0 30px 70px rgba(0,0,0,.6)}
+#pip img{position:absolute;left:0;top:0;width:780px;height:383px}
+#pipTag{position:absolute;left:300px;top:514px;height:34px;padding:0 14px 0 12px;border-radius:17px;background:var(--accent);color:var(--ink);display:flex;align-items:center;gap:9px;font-size:17px;z-index:7;white-space:nowrap;
+  box-shadow:0 2px 6px rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.4)}
+#pipTag i{display:block;width:9px;height:9px;border-radius:50%;background:var(--ink)}
+#hdr{position:absolute;left:260px;top:62px;z-index:6}
+.hh{position:absolute;left:0;top:0;white-space:nowrap;display:flex;align-items:center;gap:18px}
+.hchip{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:20px;background:var(--paper);color:var(--ink);font-size:21px;line-height:1}
+.hline{font-size:52px;letter-spacing:-.02em;line-height:1}
+#badge{position:absolute;top:124px;height:56px;border-radius:28px;background:var(--accent);color:var(--ink);display:flex;align-items:center;gap:12px;padding:0 24px 0 16px;font-size:24px;line-height:1;white-space:nowrap;transform-origin:85% 50%;
+  box-shadow:0 2px 6px rgba(0,0,0,.35),0 16px 36px rgba(0,0,0,.45);z-index:9}
+#badge svg{display:block}
+.pill{position:absolute;top:962px;height:60px;border-radius:30px;display:flex;align-items:center;white-space:nowrap;line-height:1;z-index:10;
+  box-shadow:0 2px 6px rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.45)}
+#sub{background:var(--paper);color:var(--ink);padding:0 28px;font-size:30px}
+#lab{gap:14px;padding:0 28px 0 20px;font-size:26px}
+#lab .eq{display:flex;align-items:flex-end;gap:4px;height:24px}
+#lab .eq i{display:block;width:5px;border-radius:3px;background:var(--ink)}
+#lab.res{background:var(--accent);color:var(--ink)}
+#lab.orig{background:color-mix(in srgb,var(--paper) 14%,var(--dark));color:var(--paper)}
+#lab.orig .eq i{background:var(--paper)}
+#pres{position:absolute;inset:0;z-index:7}
+#pres .blk{position:absolute;left:930px;white-space:nowrap}
+.ptitle{font-size:96px;letter-spacing:-.03em;line-height:1.02}
+.ppill{display:inline-flex;align-items:center;height:62px;padding:0 28px;border-radius:31px;background:var(--accent);color:var(--ink);font-size:28px;line-height:1}
+.pmono{font-size:26px;color:var(--accent)}
+#end{position:absolute;inset:0;z-index:12}
+#prog{position:absolute;left:0;bottom:0;height:4px;background:var(--accent);opacity:.85;z-index:32}
+#tc{position:absolute;left:44px;bottom:26px;font-size:18px;color:var(--accent);opacity:.55;z-index:32;white-space:nowrap}
+#fl{position:absolute;inset:0;background:#000;pointer-events:none;z-index:33;opacity:0}
+</style>
+<script src="brand.js"></script>
+</head>
+<body>
+<div id="stage">
+  <div id="glow">
+    <div class="abs" style="left:-250px;top:-380px;width:1500px;height:1100px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 16%,transparent) 0%,color-mix(in srgb,var(--accent) 6%,transparent) 50%,transparent 100%)"></div>
+    <div class="abs" style="left:1150px;top:520px;width:1500px;height:1100px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent-2) 12%,transparent) 0%,color-mix(in srgb,var(--accent-2) 4.5%,transparent) 50%,transparent 100%)"></div>
+  </div>
+  <canvas id="grainBG" width="960" height="540" style="width:1920px;height:1080px"></canvas>
+  <div id="hdr"></div>
+  <div id="win"><img id="wA"><img id="wB"></div>
+  <div id="pip"><img id="pI"></div><div id="pipTag" class="mono"><i id="pipDot"></i><span id="pipT"></span></div>
+  <div id="face"><img id="fA"></div>
+  <div id="badge"><svg width="26" height="26" viewBox="-15 -15 30 30"><path id="spkP" fill="currentColor" d="M0,-14 C1.6,-4.5 4.5,-1.6 14,0 C4.5,1.6 1.6,4.5 0,14 C-1.6,4.5 -4.5,1.6 -14,0 C-4.5,-1.6 -1.6,-4.5 0,-14Z"/></svg><span class="mlogo" data-h="25" data-c="--ink" data-mark="1"></span><span id="badgeT"></span></div>
+  <div id="sub" class="pill"></div>
+  <div id="lab" class="pill"><div class="eq"><i></i><i></i><i></i><i></i></div><span id="labT"></span></div>
+  <div id="pres">
+    <div class="blk" id="pLogo" style="top:268px"><span class="mlogo" data-h="46" data-c="--paper"></span></div>
+    <div class="blk ptitle" id="pT1" style="top:356px"></div>
+    <div class="blk ptitle" id="pT2" style="top:456px"></div>
+    <div class="blk" id="pP" style="top:612px"><span class="ppill" id="pPT"></span></div>
+    <div class="blk ptitle" id="pO1" style="top:400px"></div>
+    <div class="blk" id="pO2" style="top:540px"><span class="ppill" id="pO2T"></span></div>
+    <div class="blk mono pmono" id="pO3" style="top:650px"></div>
+  </div>
+  <div id="end">
+    <div class="abs" id="eL" style="left:0;width:1920px;text-align:center;top:330px"><span class="mlogo" data-h="70" data-c="--paper" style="display:inline-block"></span></div>
+    <div class="abs" id="eT" style="left:0;width:1920px;text-align:center;top:470px;font-size:76px;letter-spacing:-.025em;line-height:1"></div>
+    <div class="abs" id="eP" style="left:0;width:1920px;text-align:center;top:590px"><span class="ppill" id="ePT"></span></div>
+    <div class="abs mono" id="eU" style="left:0;width:1920px;text-align:center;top:720px;font-size:26px;color:var(--accent)"></div>
+  </div>
+  <canvas id="grainTop" width="960" height="540" style="width:1920px;height:1080px"></canvas>
+  <div id="vig"></div>
+  <div id="prog"></div>
+  <div id="tc" class="mono"></div>
+  <div id="fl"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const eio=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+const eoq=u=>1-Math.pow(1-u,4);
+const eob=u=>{const c1=1.3,c3=c1+1;return 1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2);};
+const rng=(t,a,b)=>clamp((t-a)/(b-a));
+const TL=__TL__; const CFG=__CFG__;
+const FPS=TL.fps, N=TL.N, PW=TL.PW, PH=TL.PH, FW=TL.FW, FH=TL.FH;
+const SH=TL.shots;
+const WW=1400, WH=842, WX=260, WY=150;
+// logos
+document.querySelectorAll('.mlogo').forEach(e=>{const c=getComputedStyle(document.documentElement).getPropertyValue(e.dataset.c).trim();e.innerHTML=(e.dataset.mark?window.brandMark:window.brandLogo)(+e.dataset.h,c);});
+// grain: 6 pre-made tiles, cycled per frame
+const GR=[];(function(){for(let s=0;s<6;s++){const c=document.createElement('canvas');c.width=960;c.height=540;const g=c.getContext('2d');const im=g.createImageData(960,540);let x=1234+s*7777;const r=()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296;};
+  for(let i=0;i<im.data.length;i+=4){const v=Math.floor(r()*255);im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}g.putImageData(im,0,0);GR.push(c);}})();
+function grain(k){for(const id of ['grainBG','grainTop']){const c=$(id).getContext('2d');c.drawImage(GR[(k+(id==='grainTop'?3:0))%6],0,0);}}
+// per-video copy (CFG.copy)
+const CP=CFG.copy;
+$('badgeT').textContent=CP.badge; $('pipT').textContent=CP.pipTag||'';
+[['pT1',CP.intro[0]],['pT2',CP.intro[1]],['pPT',CP.intro[2]],['pO1',CP.outro[0]],['pO2T',CP.outro[1]],['pO3',CP.outro[2]],['eT',CP.end[0]],['ePT',CP.end[1]],['eU',CP.end[2]]].forEach(([id,v])=>{$(id).textContent=v;});
+// headers
+const CH=CFG.chapters;
+$('hdr').innerHTML=CH.map(u=>`<div class="hh" style="opacity:0"><span class="hchip mono">${u.chip}</span><span class="hline">${u.line}</span></div>`).join('');
+const HH=[...$('hdr').children];
+// helpers
+const shotAt=t=>{let k=0;for(let i=0;i<SH.length;i++) if(t>=SH[i].t0-1e-6) k=i; return k;};
+const pad=n=>String(n).padStart(5,'0');
+function setSrc(img,src){if(img.getAttribute('src')!==src) img.setAttribute('src',src);}
+// face rects
+const FR={s:[1590,735,280],p:[1330,475,540],L:[170,220,640]};
+function faceRect(i){const s=SH[i]; if(s.kind==='end') return [1590,735,280]; return FR[s.size]||FR.s;}
+function layoutOf(i){const s=SH[i]; return s.layout||'screen';}
+function camAt(s,k){ // camera for frame k inside shot s: pieces with a small settle-in zoom
+  let p=s.pcs[0]; for(const q of s.pcs) if(k>=q.f0) p=q;
+  if(!p.cam) return null;
+  const [cx,cy,z0]=p.cam; const n=Math.max(1,p.f1-p.f0), u=(k-p.f0)/n;
+  const prev=s.pcs.indexOf(p)>0?s.pcs[s.pcs.indexOf(p)-1]:null;
+  const cont = (s.pcs.indexOf(p)===0 && s._cont);
+  const settle = cont?1:eoq(clamp((k-p.f0)/14));
+  const z=z0*lerp(0.93,1,settle)*(1+0.03*u);
+  const hw=PW/2/z, hh=PH/2/z; const x=clamp(cx,hw,PW-hw), y=clamp(cy,hh,PH-hh);
+  const sc=WW*z/PW; return {sc,tx:WW/2-x*sc,ty:WH/2-y*sc,p};
+}
+SH.forEach((s,i)=>{ s._cont = i>0 && s.pcs && s.pcs[0] && SH[i-1].pcs && SH[i-1].pcs.length && s.pcs[0].src && SH[i-1].pcs[SH[i-1].pcs.length-1].src && Math.abs(s.pcs[0].src[0]-SH[i-1].pcs[SH[i-1].pcs.length-1].src[1])<0.05; });
+function place(img,c){img.style.width=PW+'px';img.style.height=PH+'px';img.style.transform=`translate(${c.tx}px,${c.ty}px) scale(${c.sc})`;}
+function renderAt(k){
+  const t=k/FPS; grain(k);
+  const i=shotAt(t), s=SH[i], lay=layoutOf(i);
+  const prevI=Math.max(0,i-1), lt=t-s.t0;
+  // ---------- window ----------
+  const win=$('win');
+  const visible=l=>(l==='screen'||l==='hook')?1:0;
+  const vNow=visible(lay), vPrev=visible(layoutOf(prevI));
+  const tr=eio(rng(lt,0,0.42)); const vis=i===0?vNow:lerp(vPrev,vNow,tr);
+  const sclOf=l=>l==='hook'?1.04:1; const sc=i===0?sclOf(lay):lerp(sclOf(layoutOf(prevI)),sclOf(lay),tr);
+  win.style.opacity=vis; win.style.transform=`translateY(${(1-vis)*40 + (lay==='hook'?-8:0)}px) scale(${sc*lerp(0.9,1,vis)})`;
+  const A=$('wA'),B=$('wB');
+  if(vNow||vPrev){
+    let ss=s, kk=k; if(!vNow){ss=SH[prevI]; kk=ss.f1-1;}
+    const c=camAt(ss,kk); if(c){setSrc(A,`sc/${pad(kk+1)}.jpg`); place(A,c); A.style.opacity=1;}
+    // dissolve at cuts (new source, not a continuation)
+    const p=c?c.p:null; const cut = p && (k-p.f0)<4 && !(ss.pcs.indexOf(p)===0 && ss._cont) && k>0 && vNow;
+    if(cut){const kp=p.f0-1; const sp=SH[shotAt((kp)/FPS)]; const cp=camAt(sp,kp); if(cp){setSrc(B,`sc/${pad(kp+1)}.jpg`); place(B,cp); B.style.opacity=1-(k-p.f0+1)/5; B.style.zIndex=2;} else B.style.opacity=0;}
+    else B.style.opacity=0;
+  }
+  // ---------- face ----------
+  const fe=$('face'); let r1=faceRect(i), r0=faceRect(prevI); let fu=i===0?1:eob(rng(lt,0,0.38));
+  if(CFG.bigOpen!==false&&t<1.05){ r0=FR.p; r1=FR.s; fu=eio(rng(t,0.55,1.0)); }
+  const fx=lerp(r0[0],r1[0],fu), fy=lerp(r0[1],r1[1],fu), fw=lerp(r0[2],r1[2],fu);
+  const fo=s.kind==='end'?1-rng(lt,0,0.3):1;
+  fe.style.left=fx+'px'; fe.style.top=fy+'px'; fe.style.width=fw+'px'; fe.style.height=fw+'px'; fe.style.opacity=fo;
+  fe.style.borderRadius=(fw>500?34:28)+'px';
+  let fs=s, fk=k; if(s.kind==='end'){fs=SH[prevI]; fk=fs.f1-1;}
+  if(fs.fcam){const [cx,cy,S0]=fs.fcam; const S=Math.min(S0,FW); const x=clamp(cx,S/2,FW-S/2), y=clamp(cy,S/2,FH-S/2); const kf=fw/S;
+    const im=$('fA'); setSrc(im,`fc/${pad(fk+1)}.jpg`); im.style.width=FW+'px'; im.style.height=FH+'px'; im.style.transform=`translate(${fw/2-x*kf}px,${fw/2-y*kf}px) scale(${kf})`;}
+  // ---------- chapter headers ----------
+  HH.forEach((h,j)=>{const ss=SH.filter(x=>x.ch===j+1); if(!ss.length){h.style.opacity=0;return;}
+    const a=ss[0].t0, b=ss[ss.length-1].t1; const u=eoq(rng(t,a+0.1,a+0.55)), o=rng(t,b-0.3,b);
+    h.style.opacity=u*(1-o); h.style.transform=`translateY(${lerp(16,0,u)-8*o}px)`;});
+  // ---------- badge ----------
+  {const be=$('badge'); let on=null; for(let j=0;j<SH.length;j++){const x=SH[j]; if(!x.badge) continue; let a=x.t0, b=x.t1; let j2=j; while(j2+1<SH.length&&SH[j2+1].badge) {j2++; b=SH[j2].t1;} if(t>=a&&t<b){on=[a,b];break;} j=j2;}
+   if(on){const u=rng(t,on[0],on[0]+0.35), o=rng(t,on[1]-0.22,on[1]); be.style.left=(1690-be.offsetWidth)+'px'; be.style.opacity=clamp(u*3)*(1-o)*vis; be.style.transform=`scale(${lerp(0.6,1,eob(u))*lerp(1,0.92,o)})`;
+     $('spkP').setAttribute('transform',`rotate(${(t-on[0])*40}) scale(${0.85+0.15*Math.sin((t-on[0])*5)})`);} else be.style.opacity=0;}
+  // ---------- hook overlay: the product working, over the original ----------
+  {const h3=SH.find(x=>x.id===(CFG.pipUntil||'H3')); const pe=$('pip'), pt=$('pipTag'); const end=(CFG.pipN&&h3)?h3.t0:-1;
+   if(t<end){const o=1-rng(t,end-0.22,end); const k2=Math.min(CFG.pipN-1,k); setSrc($('pI'),`${CFG.pipDir||'pip'}/${pad(k2+1)}.jpg`);
+     pe.style.opacity=o; pe.style.transform=`scale(${lerp(1,0.9,1-o)})`; pt.style.opacity=o; pt.style.transform=`translateY(${(1-o)*-6}px)`;
+     $('pipDot').style.opacity=0.35+0.65*Math.abs(Math.sin(t*4));}
+   else {pe.style.opacity=0; pt.style.opacity=0;}}
+  // ---------- captions ----------
+  let sub=null; for(const c of TL.subs) if(t>=c[0]&&t<c[1]) sub=c;
+  const se=$('sub'); const inEnd=s.kind==='end';
+  if(sub&&!inEnd){se.textContent=sub[2]; const w=se.offsetWidth; const cxp=(lay==='intro'||lay==='outro')?490:960; se.style.left=(cxp-w/2)+'px'; se.style.top=((lay==='intro'||lay==='outro')?905:962)+'px';
+    const u=rng(t,sub[0],sub[0]+0.1); se.style.opacity=eoq(u); se.style.transform=`translateY(${lerp(8,0,eoq(u))}px)`;}
+  else se.style.opacity=0;
+  // ---------- labels (orig = original audio, res = result) ----------
+  const le=$('lab'); let lab=null, la=0, lb=0;
+  {let j=i; if(s.lab){lab=s.lab; la=s.t0; lb=s.t1; let j2=i; while(j2+1<SH.length&&!SH[j2+1].lab&&SH[j2+1].kind==='react') {j2++; lb=SH[j2].t1;}} else {let j0=i; while(j0>0&&!SH[j0].lab&&SH[j0].kind==='react') j0--; if(j0!==i&&SH[j0].lab){lab=SH[j0].lab; la=SH[j0].t0; lb=s.t1;}}}
+  if(lab&&!sub){$('labT').textContent=lab[0]; le.className='pill '+lab[1]; const w=le.offsetWidth; le.style.left=(960-w/2)+'px';
+    const u=la<0.01?1:rng(t,la,la+0.2); le.style.opacity=eoq(u)*(1-rng(t,lb-0.1,lb)); le.style.transform=`translateY(${lerp(10,0,eoq(u))}px)`;
+    [...le.querySelectorAll('.eq i')].forEach((b,q)=>{b.style.height=(7+17*Math.abs(Math.sin(t*7.3+q*1.7)*Math.cos(t*3.1+q)))+'px';});}
+  else le.style.opacity=0;
+  // ---------- presenter text ----------
+  const pr=$('pres'); const intro=lay==='intro', outro=lay==='outro';
+  const pin=intro?SH.find(x=>x.layout==='intro'):null;
+  const show=(id,on,a)=>{const e=$(id); const u=on?eoq(rng(t,a,a+0.45)):0; e.style.opacity=u; e.style.transform=`translateY(${lerp(18,0,u)}px)`;};
+  const iS=SH.find(x=>x.layout==='intro'), oS=SH.find(x=>x.layout==='outro'), cS=SH.find(x=>x.cta);
+  const iOn=t>=iS.t0&&t<iS.t1, oOn=t>=oS.t0&&t<SH.find(x=>x.kind==='end').t0;
+  const iOut=1-rng(t,iS.t1-0.25,iS.t1), oOut=1-rng(t,SH.find(x=>x.kind==='end').t0-0.25,SH.find(x=>x.kind==='end').t0);
+  show('pLogo',iOn||oOn,(iOn?iS.t0:oS.t0)+0.15); show('pT1',iOn,iS.t0+0.25); show('pT2',iOn,iS.t0+0.4); show('pP',iOn,iS.t0+0.7);
+  show('pO1',oOn,oS.t0+0.25); show('pO2',oOn,oS.t0+0.5); show('pO3',oOn&&t>=cS.t0,cS.t0+0.1);
+  pr.style.opacity=iOn?iOut:(oOn?oOut:0);
+  // ---------- end card ----------
+  const eS=SH.find(x=>x.kind==='end'); const et=t-eS.t0;
+  const e1=eoq(rng(et,0.15,0.6)), e2=eoq(rng(et,0.35,0.8)), e3=eoq(rng(et,0.55,1.0)), e4=eoq(rng(et,0.75,1.2));
+  [['eL',e1],['eT',e2],['eP',e3],['eU',e4]].forEach(([id,u])=>{const e=$(id); e.style.opacity=et>=0?u:0; e.style.transform=`translateY(${lerp(14,0,u)}px)`;});
+  // ---------- progress + timecode ----------
+  $('prog').style.width=(1920*t/TL.dur)+'px';
+  const mm=Math.floor(t/60), ss2=Math.floor(t%60); $('tc').textContent=(s.ch?`0${s.ch}/0${CH.length}  `:'')+`${String(mm).padStart(2,'0')}:${String(ss2).padStart(2,'0')}`;
+  $('tc').style.opacity=inEnd?0.55*(1-rng(et,0,0.3)):0.55;
+  // subtle film flicker
+  $('fl').style.opacity=0.02+0.015*Math.abs(Math.sin(k*1.7)*Math.sin(k*0.37));
+}
+window.renderAt=renderAt; window.N=N;
+document.fonts.ready.then(()=>{renderAt(0); window.READY=true;});
+</script>
+</body></html>

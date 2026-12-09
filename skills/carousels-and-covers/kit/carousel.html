@@ -1,0 +1,105 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Carousel card</title>
+<!-- One carousel card per page load: ?card=1..N&fmt=916|11[&motion=1][&data=carousel.data.js]
+     Content comes from carousel.data.js (window.CAROUSEL); colours, fonts and logo from brand.css / brand.js.
+     window.renderAt(t) draws time t (s); window.END is the static end state (used for 1:1 statics and storyboards);
+     window.DUR is the card's motion length. With motion=1 the picture plays its frame sequence. -->
+<link rel="stylesheet" href="brand.css">
+<script src="brand.js"></script>
+<script src="scene-kit.js"></script>
+<script>document.write('<script src="' + (new URLSearchParams(location.search).get('data') || 'carousel.data.js') + '"><\/script>');</script>
+</head><body><div id="root" class="a" style="left:0;top:0;overflow:hidden"></div>
+<script>
+(async () => {
+try { await document.fonts.ready; } catch (e) {}
+const D = window.CAROUSEL, P = K.params;
+const N = D.cards.length, CARD = Math.min(N, Math.max(1, +(P.card || 1))), c = D.cards[CARD - 1];
+const SQ = P.fmt === '11', MOTION = P.motion === '1';
+const W = 1080, H = SQ ? 1080 : 1920;
+const R = document.getElementById('root'); R.style.width = W + 'px'; R.style.height = H + 'px';
+document.body.style.width = W + 'px'; document.body.style.height = H + 'px';
+const { el, px, seg, clamp } = K;
+K.ground(R, W, H, { cone: CARD % 2 === 1, field: CARD % 2 === 0, coneOpacity: 0.45 });
+
+// ---- geometry per format
+const m = SQ ? 64 : 72, cw = W - 2 * m;
+const G = SQ
+  ? { chipY: 52, chipH: 50, chipF: 23, headY: 128, headF: c.title ? 60 : 56, numF: 56, picX: m, picY: 300, picW: 600, uiX: m + 624, uiY: 300, uiW: cw - 624, uiH: 0, laneH: 60, laneF: 21, eyeY: 690, eyeF: 36, logoY: 984, logoH: 38 }
+  : { chipY: 72, chipH: 58, chipF: 26, headY: 190, headF: c.title ? 70 : 62, numF: 62, picX: m, picY: 560, picW: cw, uiX: m, uiY: 1124, uiW: cw, uiH: 0, laneH: 88, laneF: 30, eyeY: 0, eyeF: 36, logoY: 1800, logoH: 44 };
+const picH = G.picW * 9 / 16;
+
+// ---- top row: series chip + counter
+el('pill', { left: px(m), top: px(G.chipY), height: px(G.chipH), fontSize: px(G.chipF), background: 'var(--accent)' }, D.series || '', R);
+el('a', { right: px(m), top: px(G.chipY + G.chipH * 0.22), fontSize: px(G.chipF), color: 'var(--muted)', letterSpacing: '.04em' },
+  String(CARD).padStart(2, '0') + ' / ' + String(N).padStart(2, '0'), R);
+
+// ---- headline (card 1: the title tells the problem on its own)
+const head = el('a', { left: px(m), top: px(G.headY), width: px(cw), fontSize: px(G.headF), lineHeight: 1.08, letterSpacing: '-.02em', textWrap: 'balance' },
+  (c.number ? `<span style="color:var(--muted);margin-right:.35em">${c.number}</span>` : '') + K.rich(c.title || c.headline || ''), R);
+
+// ---- picture (before / after for a swipe card)
+const pic = el('vid', { left: px(G.picX), top: px(G.picY), width: px(G.picW), height: px(picH) }, '', R);
+const img = src => { const i = document.createElement('img'); if (src) i.src = src; pic.appendChild(i); return i; };
+const pb = img(c.picture && c.picture.src), pa = c.picture && c.picture.after ? img(c.picture.after) : null;
+if (pa) pa.style.clipPath = 'inset(0 100% 0 0)';
+const seqSrc = (s, t) => s && s.frames ? s.frames.replace(/%0(\d)d/, (_, n) => String(Math.min((s.count || 1) - 1, Math.floor(t * (s.fps || 30)))).padStart(+n, '0')) : null;
+const calls = (c.callouts || []).map(o => K.callout(pic, G.picW, picH, o));
+
+// ---- UI card with lanes (before lanes, and after lanes on a swipe card)
+const lanesB = c.lanes || [], lanesA = c.lanesAfter || null;
+const nl = Math.max(lanesB.length, lanesA ? lanesA.length : 0);
+const hdrH = (G.laneF + 4) * 2.4, gap = G.laneH * 0.28;
+const uiH = G.uiH || hdrH + nl * G.laneH + (nl - 1) * gap + G.laneH * 0.75;
+const ui = K.uiCard(R, G.uiX, G.uiY, G.uiW, uiH, { header: c.ui && c.ui.header, chip: c.ui && c.ui.chip, icon: c.ui && c.ui.icon, fs: G.laneF + 4 });
+const lx = (G.laneF + 4) * 0.9, lw = G.uiW - 2 * lx;
+const mkLanes = list => list.map((o, i) => K.lane(ui, lx, hdrH + i * (G.laneH + gap), lw, G.laneH, o, 11 + i * 7));
+const LB = mkLanes(lanesB), LA = lanesA ? mkLanes(lanesA) : [];
+const layerA = LA.map(l => l.L);
+layerA.forEach(e => (e.style.clipPath = 'inset(0 100% 0 0)'));
+
+// ---- eyebrow: "Why" / "How" / "Result" + one plain sentence, and the try-it line on the last card
+const eyeY = G.eyeY || G.uiY + uiH + 64;
+const eye = el('a', { left: px(m), top: px(eyeY), width: px(cw), fontSize: px(G.eyeF), lineHeight: 1.25 },
+  (c.eyebrow ? `<span style="color:var(--muted)">${c.eyebrow[0]}</span><br>${K.rich(c.eyebrow[1])}` : '') +
+  (CARD === N && D.cta ? `<div style="margin-top:.7em;font-size:.9em">${K.rich(D.cta)}</div>` : ''), R);
+
+// ---- bottom: logo centred, "Swipe →" on all but the last card
+const lg = el('a', { left: '0', width: px(W), top: px(G.logoY), display: 'flex', justifyContent: 'center' }, K.logo(G.logoH), R);
+if (CARD < N) el('a', { right: px(m), top: px(G.logoY + G.logoH * 0.15), fontSize: px(G.chipF), color: 'var(--muted)' }, 'Swipe →', R);
+
+// ---- the swipe: an accent diagonal crossing picture and UI card together
+const SW = c.swipe ? (c.swipe.at ?? 3) : null, SWD = 0.8;
+// the band is clipped to the picture + UI card region, so it never crosses the headline or the eyebrow line
+const bandTop = Math.min(G.picY, G.uiY) - 12, bandBot = Math.max(G.picY + picH, G.uiY + uiH) + 12;
+const bandBox = SW !== null ? el('a', { left: '0', top: px(bandTop), width: px(W), height: px(bandBot - bandTop), overflow: 'hidden', pointerEvents: 'none' }, '', R) : null;
+const band = SW !== null ? el('a', { left: '0', top: px(-(bandBot - bandTop) * 0.2), width: px(260), height: px((bandBot - bandTop) * 1.4), background: 'var(--accent)', transform: 'skewX(-16deg)', opacity: 0 }, '', bandBox) : null;
+const swX = t => K.lerp(-400, W + 400, K.inOutCubic(seg(t, SW, SW + SWD)));
+
+window.DUR = c.duration || 7;
+window.END = SW !== null ? SW + SWD + 1.5 : 3.5;
+window.renderAt = function (t) {
+  // frame 0 carries the card: headline and picture are on from the start, secondary elements build in by about 3 s
+  const ps = c.picture || {};
+  if (MOTION) { const f = seqSrc(ps, t); if (f && pb.getAttribute('src') !== f) pb.src = f;
+    if (pa) { const fa = seqSrc(ps.afterSeq, t); if (fa && pa.getAttribute('src') !== fa) pa.src = fa; } }
+  K.reveal(ui, t, 0.35, G.uiW, uiH + 40);
+  LB.forEach((l, i) => { l.set(t, 1, K.outCubic(seg(t, 0.6 + i * 0.25, 1.4 + i * 0.25))); if (l.chip) K.pop(l.chip, t, 1.2 + i * 0.3, 'translateY(-50%)'); });
+  LA.forEach((l, i) => l.set(t, 1, 1));
+  calls.forEach(cl => cl.draw(t));
+  K.blurIn(eye, t, 1.0);
+  lg.style.opacity = 1;
+  if (SW !== null) {
+    const x = swX(t), sx = x - G.picX;
+    band.style.opacity = t > SW && t < SW + SWD ? 1 : 0; band.style.left = px(x - 130);
+    if (pa) pa.style.clipPath = `inset(0 ${clamp(1 - sx / G.picW) * 100}% 0 0)`;
+    const ux = clamp((x - G.uiX) / G.uiW);
+    layerA.forEach(e => (e.style.clipPath = `inset(0 ${(1 - ux) * 100}% 0 0)`));
+    LB.forEach(l => (l.L.style.clipPath = `inset(0 0 0 ${ux * 100}%)`));
+  }
+  return true;
+};
+window.renderAt(0);
+await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+window.READY = true;
+})();
+</script></body></html>

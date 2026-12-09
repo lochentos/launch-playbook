@@ -1,0 +1,116 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Cover</title>
+<!-- 16:9 cover from cover.data.js (window.COVER), brand from brand.css / brand.js.
+     Static cover:  render_scene.py cover.html "Cover.png" --scale 2
+     Motion cover:  ?motion=1 -> full cover, then the camera visits each card with a caption opposite, back to full, end card.
+                    window.renderAt(t), window.DUR. ?data=other.data.js picks another content file. -->
+<link rel="stylesheet" href="brand.css">
+<script src="brand.js"></script>
+<script src="scene-kit.js"></script>
+<script>document.write('<script src="' + (new URLSearchParams(location.search).get('data') || 'cover.data.js') + '"><\/script>');</script>
+<style>
+  #cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  .kick { letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+  .mk { position: relative; display: inline-block; }
+  .mk::before { content: ''; position: absolute; left: -.06em; right: -.06em; bottom: .04em; height: .42em; background: var(--accent); z-index: -1; transform-origin: left; transform: scaleX(var(--w, 1)); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 14px; border-radius: 10px; }
+</style>
+</head><body><div id="root" class="a" style="left:0;top:0;width:1920px;height:1080px;overflow:hidden"></div>
+<script>
+(async () => {
+try { await document.fonts.ready; } catch (e) {}
+const D = window.COVER, P = K.params, MOTION = P.motion === '1';
+const W = 1920, H = 1080, { el, px, seg, clamp, lerp } = K;
+const R = document.getElementById('root'); document.body.style.width = W + 'px'; document.body.style.height = H + 'px';
+K.ground(R, W, H, { cone: true, coneOpacity: 0.6 });          // the ground stays put; only the content zooms
+const cam = el('', {}, '', R); cam.id = 'cam';
+
+// ---- centre: a title (kicker + 2 lines) or a lockup (logo x partner wordmark)
+const centre = el('a', { left: '0', width: px(W), top: '0', height: px(H), display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }, '', cam);
+if (D.lockup) {
+  const lh = D.lockup.height || 86;
+  centre.innerHTML = `<div style="display:flex;align-items:flex-end;gap:${lh * 0.42}px">${K.logo(lh)}
+    <span style="font-size:${lh * 0.6}px;line-height:${lh}px;color:#8C8C88">×</span>
+    <img src="${D.lockup.partner}" style="height:${lh * (D.lockup.partnerScale || 0.75)}px;display:block"></div>`;
+} else {
+  centre.innerHTML = `<div class="kick" style="font-size:24px;margin-bottom:28px">${D.kicker || ''}</div>
+    <div style="font-size:${D.titleSize || 128}px;line-height:1.02;letter-spacing:-.03em">${(D.title || []).map(K.rich).join('<br>')}</div>`;
+}
+
+// ---- UI cards around the centre, each showing one part of the feature on real content
+const cards = (D.cards || []).map((c, i) => {
+  const fs = c.fs || 24, x = c.x, y = c.y, w = c.w;
+  const inner = [];
+  let hgt = fs * 3.2;
+  const box = K.uiCard(cam, x, y, w, 10, { header: c.header, chip: c.chip, icon: c.icon, fs });
+  let lanes = [], rows = [], pills = [];
+  if (c.lanes) { const lh = c.laneH || 64, gap = lh * 0.25; lanes = c.lanes.map((o, j) => K.lane(box, fs * 0.9, hgt + j * (lh + gap), w - fs * 1.8, lh, o, 31 + i * 13 + j)); hgt += c.lanes.length * (lh + gap); }
+  if (c.rows) { rows = c.rows.map((r, j) => el('row', { position: 'absolute', left: px(fs * 0.9), right: px(fs * 0.9), top: px(hgt + j * fs * 2), height: px(fs * 1.7), fontSize: px(fs * 0.9) },
+      `<span>${r.text}</span>` + (r.chip ? `<span style="font-size:.8em;padding:.25em .7em;border-radius:999px;background:var(--paper);color:var(--muted)">${r.chip}</span>` : ''), box)); hgt += c.rows.length * fs * 2; }
+  if (c.pills) { const wrap = el('a', { left: px(fs * 0.9), right: px(fs * 0.9), top: px(hgt), display: 'flex', flexWrap: 'wrap', gap: px(fs * 0.5) }, '', box);
+    pills = c.pills.map((t, j) => el('', { position: 'static', display: 'inline-flex', alignItems: 'center', height: px(fs * 1.9), padding: `0 ${fs * 0.8}px`, borderRadius: '999px',
+      background: j === 0 ? 'var(--accent)' : 'var(--accent-2)', fontSize: px(fs * 0.85), whiteSpace: 'nowrap' }, K.rich(t), wrap)); hgt += fs * 2.4; }
+  hgt += fs * 0.9; box.style.height = px(hgt);
+  return { box, lanes, rows, pills, x, y, w, h: hgt, c };
+});
+
+// ---- motion: caption block, end card
+const caps = cards.map((k, i) => {
+  const co = (D.corners || [])[i] || {};
+  const left = k.x + k.w / 2 > W / 2;          // caption opposite the card
+  const e = el('a', { top: px(H * 0.32), [left ? 'left' : 'right']: px(140), width: px(720), opacity: 0 },
+    `<span class="pill" style="position:static;display:inline-flex;height:48px;font-size:22px;background:var(--accent)">${co.chip || `${i + 1} of ${cards.length}`}</span>
+     <div style="font-size:88px;line-height:1.02;letter-spacing:-.025em;margin-top:28px">${(co.headline || []).map(l => l.replace(/\*([^*]+)\*/g, '<span class="mk">$1</span>')).join('<br>')}</div>
+     <div style="font-size:32px;color:var(--muted);margin-top:24px">${co.sub || ''}</div>`, R);
+  return { e, left, marks: [...e.querySelectorAll('.mk')] };
+});
+const endc = el('a', { left: '0', top: '0', width: px(W), height: px(H), background: 'var(--paper)', opacity: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '40px' },
+  `<div>${K.logo(80)}</div>
+   <div class="pill" style="position:static;height:84px;font-size:36px;background:var(--white);box-shadow:0 14px 34px -14px rgba(0,0,0,.3);gap:18px;padding:0 34px 0 14px">
+     <span class="pill" style="position:static;height:60px;font-size:30px;background:var(--accent)">${(D.end && D.end.product) || (window.BRAND && BRAND.product.name) || ''}</span>${(D.end && D.end.line) || ''}</div>
+   <div style="font-family:var(--f-mono);font-size:28px;color:var(--muted)">${(D.end && D.end.url) || (window.BRAND && BRAND.url) || ''}</div>`, R);
+
+const INTRO = 1.2, MOVE = 0.9, HOLD = 4.6, STEP = MOVE + HOLD, NC = MOTION ? cards.length : 0;
+const BACK = INTRO + NC * STEP, ENDT = BACK + MOVE + 1.4;
+window.DUR = MOTION ? ENDT + 3.6 : 0;
+const camFor = k => {           // scale + translate that puts card k at the side opposite its caption
+  const s = Math.min(2.1, (W * 0.42) / k.w, (H * 0.6) / k.h), cx = k.x + k.w / 2, cy = k.y + k.h / 2;
+  const tx = (cx > W / 2 ? W * 0.73 : W * 0.27) - cx * s, ty = H / 2 - cy * s;   // the card stays on its own side
+  return [s, tx, ty];
+};
+window.renderAt = function (t) {
+  if (!MOTION) t = 99;          // static cover = end state of the intro
+  // intro: cards fade up one by one within the first second
+  cards.forEach((k, i) => { K.riseIn(k.box, t, 0.1 + i * 0.18, 24, 0.6); k.lanes.forEach(l => l.set(t)); });
+  let s = 1, tx = 0, ty = 0, focus = -1;
+  if (MOTION) {
+    const pose = i => (i < 0 ? [1, 0, 0] : camFor(cards[i]));
+    let from = -1, to = -1, t0 = 0;
+    for (let i = 0; i < NC; i++) if (t >= INTRO + i * STEP) { from = i - 1; to = i; t0 = INTRO + i * STEP; }
+    if (t >= BACK) { from = NC - 1; to = -1; t0 = BACK; }
+    focus = to;
+    const u = K.inOutCubic(seg(t, t0, t0 + MOVE)), A = pose(from), B = pose(to);
+    [s, tx, ty] = [0, 1, 2].map(j => lerp(A[j], B[j], to === from ? 1 : u));
+    cards.forEach((k, i) => { const dimTo = focus < 0 ? 1 : (i === focus ? 1 : 0.14), dimFrom = from < 0 ? 1 : (i === from ? 1 : 0.14); k.box.style.opacity = lerp(dimFrom, dimTo, u); });
+    centre.style.opacity = lerp(from < 0 ? 1 : 0.06, focus < 0 ? 1 : 0.06, u);
+    caps.forEach((c, i) => {
+      const a = INTRO + i * STEP + MOVE * 0.6, b = INTRO + (i + 1) * STEP;
+      const on = clamp(seg(t, a, a + 0.5)) * (1 - seg(t, b - 0.35, b));
+      c.e.style.opacity = on; c.e.style.transform = `translateY(${(1 - on) * 20}px)`;
+      c.marks.forEach(m => m.style.setProperty('--w', K.outCubic(seg(t, a + 0.4, a + 1.0))));
+      // the card plays while the camera is on it
+      const k = cards[i], lt = t - a;
+      if (t >= a && t < b) {
+        k.rows.forEach((r, j) => (r.style.background = Math.floor(lt / 0.9) % k.rows.length === j ? 'var(--accent-2)' : 'transparent'));
+        k.pills.forEach((p, j) => K.pop(p, t, a + 0.3 + j * 0.35));
+      }
+    });
+    const ee = clamp(seg(t, ENDT, ENDT + 0.5)); endc.style.opacity = ee; endc.style.transform = `scale(${lerp(1.04, 1, ee)})`;
+  }
+  cam.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+  return true;
+};
+window.renderAt(MOTION ? 0 : 99);
+window.READY = true;
+})();
+</script></body></html>

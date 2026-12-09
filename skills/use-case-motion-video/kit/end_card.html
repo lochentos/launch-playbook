@@ -1,0 +1,47 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>End card</title>
+<!-- Brand end card: logo, product pill, one line, URL. ?theme=light|dark|white&label=&line=&url=
+     window.renderAt(t) for t in 0..2.4 s (build-ins finish by 1.4 s, the rest holds to read). -->
+<link rel="stylesheet" href="brand.css">
+<script src="brand.js"></script>
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+  #st { position: absolute; inset: 0; background: var(--paper); font-family: var(--f-sans); font-weight: 500; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  #st.dark { background: var(--dark); color: var(--white); }
+  #st.white { background: var(--white); }
+  .c { position: absolute; left: 0; width: 1920px; display: flex; justify-content: center; }
+  .pill { display: inline-flex; align-items: center; height: 92px; padding: 0 44px; border-radius: 999px; background: var(--accent); color: var(--ink); font-size: 44px; line-height: 1; white-space: nowrap; }
+  .line { font-size: 40px; line-height: 1; white-space: nowrap; color: var(--muted); }
+  .dark .line { color: rgba(255,255,255,.7); }
+  .url { font-family: var(--f-mono); font-size: 30px; letter-spacing: .02em; opacity: .8; }
+  #cone { position: absolute; left: -300px; bottom: -420px; width: 1500px; height: 1100px; border-radius: 50%;
+          background: radial-gradient(closest-side, var(--accent) 0%, transparent 100%); opacity: .35; }
+</style></head>
+<body><div id="st"><div id="cone"></div>
+  <div class="c" id="lg" style="top:330px"></div>
+  <div class="c" id="pl" style="top:470px"><span class="pill" id="plT"></span></div>
+  <div class="c line" id="ln" style="top:610px"></div>
+  <div class="c url" id="ur" style="top:700px"></div>
+</div>
+<script>
+const P = Object.fromEntries(new URLSearchParams(location.search));
+const st = document.getElementById('st'); st.className = P.theme || 'light';
+const ink = getComputedStyle(document.documentElement).getPropertyValue(st.className === 'dark' ? '--white' : '--ink').trim();
+document.getElementById('lg').innerHTML = window.brandLogo ? window.brandLogo(84, ink) : '';
+document.getElementById('plT').textContent = P.label || (window.BRAND && window.BRAND.product.name) || '';
+document.getElementById('ln').textContent = P.line || '';
+document.getElementById('ur').textContent = P.url || (window.BRAND && window.BRAND.url) || '';
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const eo = p => 1 - Math.pow(1 - p, 4);
+const items = ['lg', 'pl', 'ln', 'ur'].map(id => document.getElementById(id));
+window.renderAt = function (t) {
+  items.forEach((e, i) => {
+    const p = eo(clamp((t - 0.15 - i * 0.22) / 0.6));
+    e.style.opacity = p.toFixed(3); e.style.filter = p >= 1 ? 'none' : `blur(${((1 - p) * 10).toFixed(1)}px)`;
+    e.style.transform = `translateY(${((1 - p) * 24).toFixed(1)}px)`;
+  });
+  document.getElementById('cone').style.transform = `translate(${(t * 6).toFixed(1)}px, 0)`;
+  return true;
+};
+window.renderAt(0);
+</script></body></html>
