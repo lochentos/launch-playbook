@@ -12,6 +12,7 @@ Use this to turn screen recordings of a product being used into short use-case v
 ## 0. Read first
 
 - **Brand** - the build reads `brand-kit/` (colours, fonts, logo, icon mark). No kit yet? Run `brand-kit-setup`
+- **Reference videos** - `brand-kit/references.md` lists the videos the brand wants its motion to feel like. Match their pace, transitions and type motion in the hook and the steps, never their content. If none are listed, ask for 2-4 before the shot list
 - **Copy** - hooks and captions from `launch-hooks-and-scripts`; claims only from `brand-kit/claims.md`; run `humanizer` on any on-screen line that comes in long
 - **Kit** (in `kit/`)
   - `build.py` - the whole build: brand, base picture, audio mix, overlay, render, composite
