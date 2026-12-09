@@ -12,7 +12,7 @@ Assemble and refine real videos in a soft archival editorial look: the picture f
 - [references/style-guide.md](references/style-guide.md) - the visual grammar: composition, grain, bloom, grades, type, motion, masks, splits, sound
 - [references/implementation-guide.md](references/implementation-guide.md) - how the modules in `implementation/` fit together and what each parameter does
 - `implementation/` - layer modules written for an earlier reel (`engine.js` time and easing, `picture.js` WebGL film pipeline, `captions.js`, `typeLayers.js`, `split-layout.js`, `fonts.js`, `reel.css`). They are worked examples of individual layers, not a ready-to-run project, and their defaults do not replace the style guide
-- **Reference reels** - ask the user for 2-4 editorial reels they want the edit to feel like. Study motion in the actual videos (frame sequences or the MP4s), since a cover image cannot show motion. This repo bundles no third-party media
+- **Reference reels** - start from `brand-kit/references.md` if the brand has listed videos there; otherwise ask the user for 2-4 editorial reels they want the edit to feel like. Study motion in the actual videos (frame sequences or the MP4s), since a cover image cannot show motion. This repo bundles no third-party media
 
 ## New project
 
