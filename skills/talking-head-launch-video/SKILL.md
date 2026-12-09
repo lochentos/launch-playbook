@@ -17,6 +17,7 @@ Use this when someone fronts a product demo on camera, usually re-voicing a scre
   - `script/` - `guide_build.py` and `guide_spec_example.py` (the timing-guide video for Part A)
   - `edit/` - `build.py`, `tx_words.py`, `faces.py`, `nod.py`, `frames.sh`, `make_scene.py`, `scene_template.html`, `render.js`, `render_all.sh`, and `edl_example.py`, whose header explains every shot key
 - **Brand** - `python3 tools/brand_build.py brand-kit <render folder>` writes the colours, fonts and logo the scene uses
+- **Reference videos** - `brand-kit/references.md` lists the videos the brand wants its motion to feel like. Match their pace, cut rhythm, caption style and label motion, never their content. If none are listed, ask for 2-4 before the first render
 - **Claims** - `brand-kit/claims.md` decides what the lines and captions can say. Run `humanizer` and `structural-humanizer` on the lines
 - **Tools** - Python 3 with numpy, OpenCV (`opencv-python-headless`) and faster-whisper, ffmpeg, Node with Playwright. Models: `faster-whisper-small` and YuNet `face_detection_yunet_2023mar.onnx` from github.com/opencv/opencv_zoo
 - **Where it runs** - analysis and `build.py` run wherever the footage is (big files never have to move); frame rendering needs Playwright and Chromium
